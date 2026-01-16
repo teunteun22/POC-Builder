@@ -7,10 +7,10 @@ export function Header() {
   const [, navigate] = useLocation();
 
   const navItems = [
-    { label: "신상품", href: "/browse?season=new" },
-    { label: "브랜드", href: "/browse" },
-    { label: "남성", href: "/browse?category=의류" },
-    { label: "여성", href: "/browse?category=의류" },
+    { label: "신발", href: "/browse?category=신발" },
+    { label: "의류", href: "/browse?category=의류" },
+    { label: "가방", href: "/browse?category=가방" },
+    { label: "액세서리", href: "/browse?category=액세서리" },
   ];
 
   const handleNavClick = (href: string) => {

@@ -2,7 +2,7 @@ import { Header } from "@/components/Header";
 import { SizeHunterBar } from "@/components/SizeHunterBar";
 import { ProductCard } from "@/components/ProductCard";
 import { useAllProducts, useBrands, useCategories } from "@/hooks/use-shop";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSearch } from "wouter";
 import { Loader2, SlidersHorizontal, X, ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
@@ -17,17 +17,25 @@ import { Button } from "@/components/ui/button";
 
 export default function Browse() {
   const searchString = useSearch();
-  const params = new URLSearchParams(searchString);
-  
-  const initialCategory = params.get("category") || undefined;
-  const initialBrand = params.get("brand") || undefined;
-  const initialSeason = params.get("season") || undefined;
   
   const [selectedSize, setSelectedSize] = useState<string | undefined>();
-  const [selectedBrand, setSelectedBrand] = useState<string | undefined>(initialBrand);
-  const [selectedCategory, setSelectedCategory] = useState<string | undefined>(initialCategory);
+  const [selectedBrand, setSelectedBrand] = useState<string | undefined>();
+  const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [minDiscount, setMinDiscount] = useState<number | undefined>();
   const [showFilters, setShowFilters] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchString);
+    const category = params.get("category") || undefined;
+    const brand = params.get("brand") || undefined;
+    const size = params.get("size") || undefined;
+    const discount = params.get("minDiscount") ? Number(params.get("minDiscount")) : undefined;
+    
+    setSelectedCategory(category);
+    setSelectedBrand(brand);
+    setSelectedSize(size);
+    setMinDiscount(discount);
+  }, [searchString]);
 
   const { data: brands } = useBrands();
   const { data: categories } = useCategories();
@@ -42,9 +50,8 @@ export default function Browse() {
   const pageTitle = useMemo(() => {
     if (selectedBrand) return selectedBrand;
     if (selectedCategory) return selectedCategory;
-    if (initialSeason === "new") return "신상품";
     return "전체 상품";
-  }, [selectedBrand, selectedCategory, initialSeason]);
+  }, [selectedBrand, selectedCategory]);
 
   const clearFilters = () => {
     setSelectedSize(undefined);
