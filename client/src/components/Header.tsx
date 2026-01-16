@@ -26,7 +26,7 @@ export function Header() {
             <ShoppingBag className="w-4 h-4" />
           </div>
           <span className="font-display font-bold text-xl tracking-tight">
-            사이즈<span className="text-accent">헌터</span>
+            Size<span className="text-accent">Hunter</span>
           </span>
         </Link>
 

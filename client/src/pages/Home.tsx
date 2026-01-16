@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { OutletCard } from "@/components/OutletCard";
+import { OutletRecommender } from "@/components/OutletRecommender";
 import { useOutlets } from "@/hooks/use-shop";
 import { Loader2, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
@@ -25,8 +26,8 @@ export default function Home() {
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
               <h1 className="font-display text-5xl md:text-7xl font-bold mb-6 text-primary tracking-tight">
-                <span className="text-accent italic">내 사이즈</span>를 찾고,<br />
-                <span className="text-accent italic">스타일</span>을 완성하세요.
+                Find Your <span className="text-accent italic">Size</span>,<br />
+                Complete Your <span className="text-accent italic">Style</span>.
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
                 아울렛 재고를 실시간으로 확인하세요. 더 이상 헛걸음하지 마세요.
@@ -35,6 +36,9 @@ export default function Home() {
             </motion.div>
           </div>
         </section>
+
+        {/* Outlet Recommender */}
+        <OutletRecommender />
 
         {/* Outlet Grid */}
         <section className="py-20 container mx-auto px-4">
@@ -87,8 +91,8 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="mb-6 md:mb-0">
-              <h3 className="font-display font-bold text-2xl mb-2">사이즈<span className="text-accent">헌터</span></h3>
-              <p className="text-primary-foreground/60 text-sm">© 2024 사이즈헌터 POC</p>
+              <h3 className="font-display font-bold text-2xl mb-2">Size<span className="text-accent">Hunter</span></h3>
+              <p className="text-primary-foreground/60 text-sm">© 2024 SizeHunter POC</p>
             </div>
             <div className="flex gap-8 text-sm font-medium text-primary-foreground/80">
               <a href="#" className="hover:text-white transition-colors">개인정보처리방침</a>

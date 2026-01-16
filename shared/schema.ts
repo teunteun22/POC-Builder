@@ -58,3 +58,13 @@ export const productFilterSchema = z.object({
 });
 
 export type ProductFilters = z.infer<typeof productFilterSchema>;
+
+// Outlet Recommendation
+export const outletRecommendationSchema = z.object({
+  outlet: outletSchema,
+  matchingProducts: z.number(),
+  avgDiscount: z.number(),
+  valueScore: z.number(),
+});
+
+export type OutletRecommendation = z.infer<typeof outletRecommendationSchema>;

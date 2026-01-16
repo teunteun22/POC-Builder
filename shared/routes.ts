@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { outletSchema, outletProductSchema, productFilterSchema } from "./schema";
+import { outletSchema, outletProductSchema, productFilterSchema, outletRecommendationSchema } from "./schema";
 
 export const errorSchemas = {
   notFound: z.object({ message: z.string() }),
@@ -56,7 +56,20 @@ export const api = {
         200: z.array(z.string()),
       },
     },
-  }
+  },
+  recommendations: {
+    list: {
+      method: "GET" as const,
+      path: "/api/recommendations",
+      input: z.object({
+        size: z.string().optional(),
+        brand: z.string().optional(),
+      }),
+      responses: {
+        200: z.array(outletRecommendationSchema),
+      },
+    },
+  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

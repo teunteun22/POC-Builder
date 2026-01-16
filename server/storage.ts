@@ -3,7 +3,8 @@ import {
   Product, 
   InventoryItem, 
   OutletProduct, 
-  ProductFilters 
+  ProductFilters,
+  OutletRecommendation
 } from "@shared/schema";
 import { OUTLETS, PRODUCTS, INVENTORY } from "./mockData";
 
@@ -14,6 +15,7 @@ export interface IStorage {
   getAllBrands(): Promise<string[]>;
   getAllCategories(): Promise<string[]>;
   getAllProducts(filters?: ProductFilters): Promise<OutletProduct[]>;
+  getOutletRecommendations(size?: string, brand?: string): Promise<OutletRecommendation[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -154,6 +156,39 @@ export class MemStorage implements IStorage {
     }
 
     return results;
+  }
+
+  async getOutletRecommendations(size?: string, brand?: string): Promise<OutletRecommendation[]> {
+    const outlets = await this.getOutlets();
+    const recommendations: OutletRecommendation[] = [];
+
+    for (const outlet of outlets) {
+      const products = await this.getOutletProducts(outlet.id, { size, brand });
+      
+      if (products.length === 0) continue;
+
+      const totalDiscount = products.reduce((sum, p) => sum + p.maxDiscount, 0);
+      const avgDiscount = Math.round(totalDiscount / products.length);
+      
+      // Value score: combination of product count, average discount, and size availability
+      // Higher is better
+      const productScore = Math.min(products.length * 2, 40); // Up to 40 points for product variety
+      const discountScore = Math.round(avgDiscount * 0.6); // Up to 60 points for discounts
+      const valueScore = Math.min(productScore + discountScore, 100);
+
+      recommendations.push({
+        outlet,
+        matchingProducts: products.length,
+        avgDiscount,
+        valueScore,
+      });
+    }
+
+    // Sort by value score descending
+    recommendations.sort((a, b) => b.valueScore - a.valueScore);
+
+    // Return top 5
+    return recommendations.slice(0, 5);
   }
 }
 

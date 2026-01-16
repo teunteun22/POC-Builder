@@ -71,5 +71,18 @@ export async function registerRoutes(
     res.json(categories);
   });
 
+  // Recommendations
+  app.get(api.recommendations.list.path, async (req, res) => {
+    try {
+      const size = req.query.size as string | undefined;
+      const brand = req.query.brand as string | undefined;
+      const recommendations = await storage.getOutletRecommendations(size, brand);
+      res.json(recommendations);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   return httpServer;
 }
