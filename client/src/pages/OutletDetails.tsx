@@ -19,7 +19,7 @@ export default function OutletDetails() {
     size: selectedSize
   });
 
-  if (!id) return <div>Invalid Outlet ID</div>;
+  if (!id) return <div>잘못된 매장 ID입니다</div>;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -28,9 +28,9 @@ export default function OutletDetails() {
       {/* Outlet Header */}
       <div className="bg-secondary border-b border-border/50">
         <div className="container mx-auto px-4 py-8">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-primary mb-4 transition-colors">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-primary mb-4 transition-colors" data-testid="link-back">
             <ArrowLeft className="w-4 h-4" />
-            Back to Outlets
+            매장 목록으로
           </Link>
           
           {loadingOutlet ? (
@@ -38,10 +38,10 @@ export default function OutletDetails() {
           ) : outlet ? (
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
-                <h1 className="font-display text-4xl font-bold text-primary mb-2">{outlet.name}</h1>
+                <h1 className="font-display text-4xl font-bold text-primary mb-2" data-testid="text-outlet-name">{outlet.name}</h1>
                 <p className="text-muted-foreground flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  Live Inventory • {outlet.location}
+                  실시간 재고 • {outlet.location}
                 </p>
               </div>
             </div>
@@ -53,17 +53,17 @@ export default function OutletDetails() {
       <SizeHunterBar 
         selectedSize={selectedSize} 
         onSelectSize={setSelectedSize}
-        availableSizes={["XS", "S", "M", "L", "XL", "28", "30", "32", "34", "36", "38"]} // In a real app, derive from aggregation
+        availableSizes={["XS", "S", "M", "L", "XL", "XXL", "250", "255", "260", "265", "270", "275", "280"]}
       />
 
       <main className="container mx-auto px-4 pb-20 flex-1">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold">
-            {loadingProducts ? "Loading..." : `${products?.length || 0} Items Found`}
+          <h2 className="text-lg font-bold" data-testid="text-product-count">
+            {loadingProducts ? "로딩 중..." : `${products?.length || 0}개 상품`}
           </h2>
-          <button className="flex items-center gap-2 text-sm font-bold border border-border px-4 py-2 rounded-lg hover:bg-secondary transition-colors">
+          <button className="flex items-center gap-2 text-sm font-bold border border-border px-4 py-2 rounded-lg hover:bg-secondary transition-colors" data-testid="button-more-filters">
             <SlidersHorizontal className="w-4 h-4" />
-            More Filters
+            추가 필터
           </button>
         </div>
 
@@ -76,23 +76,24 @@ export default function OutletDetails() {
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-border rounded-xl">
             <AlertTriangle className="w-12 h-12 text-destructive mb-4" />
-            <h3 className="text-lg font-bold mb-2">Unable to load products</h3>
-            <p className="text-muted-foreground mb-6">Something went wrong while fetching the inventory.</p>
-            <button onClick={() => window.location.reload()} className="bg-primary text-primary-foreground px-6 py-2 rounded-lg font-bold">
-              Try Again
+            <h3 className="text-lg font-bold mb-2">상품을 불러올 수 없습니다</h3>
+            <p className="text-muted-foreground mb-6">재고 정보를 가져오는 중 오류가 발생했습니다.</p>
+            <button onClick={() => window.location.reload()} className="bg-primary text-primary-foreground px-6 py-2 rounded-lg font-bold" data-testid="button-retry">
+              다시 시도
             </button>
           </div>
         ) : products?.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-border rounded-xl">
-            <h3 className="text-xl font-bold mb-2">No items found</h3>
+            <h3 className="text-xl font-bold mb-2">상품을 찾을 수 없습니다</h3>
             <p className="text-muted-foreground mb-6">
-              Try selecting a different size or clearing your filters.
+              다른 사이즈를 선택하거나 필터를 초기화해 보세요.
             </p>
             <button 
               onClick={() => setSelectedSize(undefined)}
               className="text-accent font-bold hover:underline"
+              data-testid="button-clear-filter"
             >
-              Clear Size Filter
+              사이즈 필터 해제
             </button>
           </div>
         ) : (

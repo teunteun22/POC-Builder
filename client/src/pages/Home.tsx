@@ -25,12 +25,12 @@ export default function Home() {
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
               <h1 className="font-display text-5xl md:text-7xl font-bold mb-6 text-primary tracking-tight">
-                Hunt for your <span className="text-accent italic">size</span>,<br />
-                find your <span className="text-accent italic">style</span>.
+                내 <span className="text-accent italic">사이즈</span>를 찾아,<br />
+                내 <span className="text-accent italic">스타일</span>을 완성하세요.
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-                Discover exclusive outlet inventory in real-time. Stop guessing what's in stock. 
-                Select a location to start hunting.
+                아울렛 재고를 실시간으로 확인하세요. 더 이상 헛걸음하지 마세요.
+                원하는 매장을 선택해서 사이즈 헌팅을 시작하세요.
               </p>
             </motion.div>
           </div>
@@ -40,28 +40,29 @@ export default function Home() {
         <section className="py-20 container mx-auto px-4">
           <div className="flex items-center justify-between mb-12">
             <div>
-              <h2 className="text-3xl font-display font-bold mb-2">Select a Location</h2>
-              <p className="text-muted-foreground">Browse inventory at our premium outlets</p>
+              <h2 className="text-3xl font-display font-bold mb-2">매장 선택</h2>
+              <p className="text-muted-foreground">경기도 프리미엄 아울렛 재고를 확인하세요</p>
             </div>
             <div className="hidden md:flex items-center gap-2 text-sm font-bold text-accent bg-accent/10 px-4 py-2 rounded-full">
               <MapPin className="w-4 h-4" />
-              {outlets?.length || 0} Locations Active
+              {outlets?.length || 0}개 매장 운영중
             </div>
           </div>
 
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20">
               <Loader2 className="w-10 h-10 text-accent animate-spin mb-4" />
-              <p className="text-muted-foreground font-medium">Locating outlets...</p>
+              <p className="text-muted-foreground font-medium">매장 정보를 불러오는 중...</p>
             </div>
           ) : error ? (
             <div className="text-center py-20">
-              <p className="text-destructive font-medium mb-2">Unable to load outlets.</p>
+              <p className="text-destructive font-medium mb-2">매장 정보를 불러올 수 없습니다.</p>
               <button 
                 onClick={() => window.location.reload()} 
                 className="text-sm underline hover:text-primary"
+                data-testid="button-retry"
               >
-                Try again
+                다시 시도
               </button>
             </div>
           ) : (
@@ -86,13 +87,13 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="mb-6 md:mb-0">
-              <h3 className="font-display font-bold text-2xl mb-2">Size<span className="text-accent">Hunter</span></h3>
-              <p className="text-primary-foreground/60 text-sm">© 2024 SizeHunter POC. All rights reserved.</p>
+              <h3 className="font-display font-bold text-2xl mb-2">사이즈<span className="text-accent">헌터</span></h3>
+              <p className="text-primary-foreground/60 text-sm">© 2024 사이즈헌터 POC. All rights reserved.</p>
             </div>
             <div className="flex gap-8 text-sm font-medium text-primary-foreground/80">
-              <a href="#" className="hover:text-white transition-colors">Privacy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms</a>
-              <a href="#" className="hover:text-white transition-colors">Support</a>
+              <a href="#" className="hover:text-white transition-colors">개인정보처리방침</a>
+              <a href="#" className="hover:text-white transition-colors">이용약관</a>
+              <a href="#" className="hover:text-white transition-colors">고객센터</a>
             </div>
           </div>
         </div>

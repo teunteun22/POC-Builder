@@ -7,6 +7,10 @@ interface ProductCardProps {
   filterSize?: string;
 }
 
+function formatKRW(price: number): string {
+  return new Intl.NumberFormat('ko-KR').format(price) + '원';
+}
+
 export function ProductCard({ product, filterSize }: ProductCardProps) {
   // If a filter size is active, only show availability for that size
   // Otherwise show total availability or highlight scarcity across all sizes
@@ -22,17 +26,21 @@ export function ProductCard({ product, filterSize }: ProductCardProps) {
   const displayPrice = Math.min(...relevantSizes.map(s => s.salePrice));
   const maxDiscount = Math.max(...relevantSizes.map(s => s.discountRate));
 
+  // Find scarce sizes for specific warnings
+  const scarceSizes = relevantSizes.filter(s => s.quantity > 0 && s.quantity <= 2);
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
       className="group relative bg-white rounded-xl overflow-hidden border border-border/50 hover:border-primary/20 hover:shadow-xl hover:shadow-black/5 transition-all duration-300"
+      data-testid={`card-product-${product.id}`}
     >
       {/* Discount Badge */}
       <div className="absolute top-3 left-3 z-10">
         <div className="bg-accent text-white text-xs font-bold px-2 py-1 rounded-md shadow-sm flex items-center gap-1">
           <Tag className="w-3 h-3" />
-          {maxDiscount}% OFF
+          {maxDiscount}% 할인
         </div>
       </div>
 
@@ -57,7 +65,11 @@ export function ProductCard({ product, filterSize }: ProductCardProps) {
               <span 
                 key={size.size} 
                 className={`text-[10px] px-1.5 py-0.5 rounded border ${
-                  size.quantity < 2 ? 'border-accent text-accent' : 'border-border text-foreground'
+                  size.quantity === 0 
+                    ? 'border-muted text-muted-foreground line-through'
+                    : size.quantity <= 2 
+                      ? 'border-accent text-accent font-bold' 
+                      : 'border-border text-foreground'
                 }`}
               >
                 {size.size}
@@ -73,8 +85,8 @@ export function ProductCard({ product, filterSize }: ProductCardProps) {
         <h3 className="font-medium text-foreground leading-tight mb-2 line-clamp-2 h-10">{product.name}</h3>
         
         <div className="flex items-baseline gap-2 mb-3">
-          <span className="text-lg font-bold text-accent">${displayPrice.toFixed(0)}</span>
-          <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/50">${product.originalPrice.toFixed(0)}</span>
+          <span className="text-lg font-bold text-accent">{formatKRW(displayPrice)}</span>
+          <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/50">{formatKRW(product.originalPrice)}</span>
         </div>
 
         {/* Available Sizes (Always visible on mobile/card) */}
@@ -88,8 +100,10 @@ export function ProductCard({ product, filterSize }: ProductCardProps) {
                   ? 'bg-accent text-white ring-1 ring-accent' 
                   : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
                 }
-                ${size.quantity < 2 && filterSize !== size.size ? 'text-accent' : ''}
+                ${size.quantity === 0 ? 'line-through opacity-50' : ''}
+                ${size.quantity > 0 && size.quantity <= 2 && filterSize !== size.size ? 'text-accent font-bold' : ''}
               `}
+              data-testid={`badge-size-${size.size}`}
             >
               {size.size}
             </span>
@@ -102,10 +116,15 @@ export function ProductCard({ product, filterSize }: ProductCardProps) {
         </div>
 
         {/* Scarcity Indicator */}
-        {isScarce && (
-          <div className="flex items-center gap-1.5 text-accent text-xs font-bold animate-pulse">
+        {isScarce && scarceSizes.length > 0 && (
+          <div className="flex items-center gap-1.5 text-accent text-xs font-bold" data-testid="text-scarcity">
             <AlertCircle className="w-3.5 h-3.5" />
-            <span>Only {totalQuantity} left!</span>
+            <span>
+              {filterSize 
+                ? `${filterSize} 사이즈 ${totalQuantity}개 남음!`
+                : `${scarceSizes[0].size} 사이즈 ${scarceSizes[0].quantity}개 남음!`
+              }
+            </span>
           </div>
         )}
       </div>

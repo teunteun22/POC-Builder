@@ -1,23 +1,24 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { X } from "lucide-react";
+import { X, Target } from "lucide-react";
 
 interface SizeHunterBarProps {
   selectedSize: string | undefined;
   onSelectSize: (size: string | undefined) => void;
-  availableSizes?: string[]; // Optional: populate dynamically based on available inventory
+  availableSizes?: string[];
 }
 
 // Common size run for demo purposes
-const COMMON_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "36", "38", "40", "42", "44"];
+const COMMON_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "250", "255", "260", "265", "270", "275", "280"];
 
 export function SizeHunterBar({ selectedSize, onSelectSize, availableSizes = COMMON_SIZES }: SizeHunterBarProps) {
   return (
     <div className="sticky top-[60px] md:top-20 z-40 py-4 bg-background/80 backdrop-blur-xl border-b border-border/40 mb-8">
       <div className="container mx-auto px-4">
         <div className="flex items-center gap-4">
-          <div className="hidden md:block pr-4 border-r border-border">
-            <h3 className="font-display font-bold text-lg leading-none">Size<br/><span className="text-accent">Hunter</span></h3>
+          <div className="hidden md:flex items-center gap-2 pr-4 border-r border-border">
+            <Target className="w-5 h-5 text-accent" />
+            <h3 className="font-display font-bold text-lg leading-none">사이즈<br/><span className="text-accent">헌터</span></h3>
           </div>
 
           <div className="flex-1 overflow-x-auto hide-scrollbar flex items-center gap-2 pb-1 md:pb-0">
@@ -29,8 +30,9 @@ export function SizeHunterBar({ selectedSize, onSelectSize, availableSizes = COM
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-white text-muted-foreground border-border hover:border-primary/50"
               )}
+              data-testid="button-all-sizes"
             >
-              All Sizes
+              전체
             </button>
 
             {availableSizes.map((size) => (
@@ -43,6 +45,7 @@ export function SizeHunterBar({ selectedSize, onSelectSize, availableSizes = COM
                     ? "bg-accent text-white border-accent shadow-lg shadow-accent/25 ring-2 ring-accent/20 ring-offset-2"
                     : "bg-white text-foreground border-border hover:border-primary hover:text-primary"
                 )}
+                data-testid={`button-size-${size}`}
               >
                 {size}
                 {selectedSize === size && (
@@ -59,9 +62,10 @@ export function SizeHunterBar({ selectedSize, onSelectSize, availableSizes = COM
             <button 
               onClick={() => onSelectSize(undefined)}
               className="hidden md:flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-destructive transition-colors pl-4 border-l border-border"
+              data-testid="button-clear-size"
             >
               <X className="w-3 h-3" />
-              Clear
+              초기화
             </button>
           )}
         </div>

@@ -9,7 +9,7 @@ interface OutletCardProps {
 
 export function OutletCard({ outlet }: OutletCardProps) {
   return (
-    <Link href={`/outlet/${outlet.id}`} className="block group">
+    <Link href={`/outlet/${outlet.id}`} className="block group" data-testid={`card-outlet-${outlet.id}`}>
       <motion.div
         whileHover={{ y: -4 }}
         transition={{ duration: 0.2 }}
@@ -42,7 +42,7 @@ export function OutletCard({ outlet }: OutletCardProps) {
           </div>
 
           <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/40">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary/60">View Inventory</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary/60">재고 확인하기</span>
             <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
               <ArrowRight className="w-4 h-4" />
             </div>
