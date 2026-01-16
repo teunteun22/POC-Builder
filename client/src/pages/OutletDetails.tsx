@@ -53,7 +53,7 @@ export default function OutletDetails() {
       <SizeHunterBar 
         selectedSize={selectedSize} 
         onSelectSize={setSelectedSize}
-        availableSizes={["XS", "S", "M", "L", "XL", "XXL", "250", "255", "260", "265", "270", "275", "280"]}
+        availableSizes={["XS", "S", "M", "L", "XL", "230", "240", "250", "260", "270", "280", "ONE"]}
       />
 
       <main className="container mx-auto px-4 pb-20 flex-1">

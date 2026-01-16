@@ -1,0 +1,58 @@
+[
+  {
+    "outlet_id": "2001_BUNDANG",
+    "outlet_name": "2001 아울렛 분당점",
+    "operator": "2001",
+    "outlet_type": "도심형",
+    "city": "성남시"
+  },
+  {
+    "outlet_id": "NC_PYEONGCHON",
+    "outlet_name": "NC/뉴코아 아울렛 평촌점",
+    "operator": "E-Land",
+    "outlet_type": "도심형",
+    "city": "안양시"
+  },
+  {
+    "outlet_id": "LOTTE_GWANGMYEONG",
+    "outlet_name": "롯데 아울렛 광명점",
+    "operator": "Lotte",
+    "outlet_type": "도심형",
+    "city": "광명시"
+  },
+  {
+    "outlet_id": "HYUNDAI_GIMPO",
+    "outlet_name": "현대 프리미엄 아울렛 김포점",
+    "operator": "Hyundai",
+    "outlet_type": "프리미엄",
+    "city": "김포시"
+  },
+  {
+    "outlet_id": "LOTTE_ICHEON",
+    "outlet_name": "롯데 프리미엄 아울렛 이천점",
+    "operator": "Lotte",
+    "outlet_type": "프리미엄",
+    "city": "이천시"
+  },
+  {
+    "outlet_id": "SS_SIHEUNG",
+    "outlet_name": "시흥 프리미엄 아울렛",
+    "operator": "Shinsegae Simon",
+    "outlet_type": "프리미엄",
+    "city": "시흥시"
+  },
+  {
+    "outlet_id": "SS_YEOJU",
+    "outlet_name": "여주 프리미엄 아울렛",
+    "operator": "Shinsegae Simon",
+    "outlet_type": "프리미엄",
+    "city": "여주시"
+  },
+  {
+    "outlet_id": "SS_PAJU",
+    "outlet_name": "파주 프리미엄 아울렛",
+    "operator": "Shinsegae Simon",
+    "outlet_type": "프리미엄",
+    "city": "파주시"
+  }
+]

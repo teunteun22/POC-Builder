@@ -1,0 +1,9 @@
+﻿outlet_id,outlet_name,operator,outlet_type,city
+2001_BUNDANG,2001 아울렛 분당점,2001,도심형,성남시
+NC_PYEONGCHON,NC/뉴코아 아울렛 평촌점,E-Land,도심형,안양시
+LOTTE_GWANGMYEONG,롯데 아울렛 광명점,Lotte,도심형,광명시
+HYUNDAI_GIMPO,현대 프리미엄 아울렛 김포점,Hyundai,프리미엄,김포시
+LOTTE_ICHEON,롯데 프리미엄 아울렛 이천점,Lotte,프리미엄,이천시
+SS_SIHEUNG,시흥 프리미엄 아울렛,Shinsegae Simon,프리미엄,시흥시
+SS_YEOJU,여주 프리미엄 아울렛,Shinsegae Simon,프리미엄,여주시
+SS_PAJU,파주 프리미엄 아울렛,Shinsegae Simon,프리미엄,파주시

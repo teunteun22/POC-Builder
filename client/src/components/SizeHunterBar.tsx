@@ -8,8 +8,8 @@ interface SizeHunterBarProps {
   availableSizes?: string[];
 }
 
-// Common size run for demo purposes
-const COMMON_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "250", "255", "260", "265", "270", "275", "280"];
+// Common sizes from real outlet data: clothing (XS-XL), footwear (230-280), accessories (ONE)
+const COMMON_SIZES = ["XS", "S", "M", "L", "XL", "230", "240", "250", "260", "270", "280", "ONE"];
 
 export function SizeHunterBar({ selectedSize, onSelectSize, availableSizes = COMMON_SIZES }: SizeHunterBarProps) {
   return (
@@ -18,7 +18,7 @@ export function SizeHunterBar({ selectedSize, onSelectSize, availableSizes = COM
         <div className="flex items-center gap-4">
           <div className="hidden md:flex items-center gap-2 pr-4 border-r border-border">
             <Target className="w-5 h-5 text-accent" />
-            <h3 className="font-display font-bold text-lg leading-none">사이즈<br/><span className="text-accent">헌터</span></h3>
+            <h3 className="font-display font-bold text-lg leading-none">Size<br/><span className="text-accent">Hunter</span></h3>
           </div>
 
           <div className="flex-1 overflow-x-auto hide-scrollbar flex items-center gap-2 pb-1 md:pb-0">
