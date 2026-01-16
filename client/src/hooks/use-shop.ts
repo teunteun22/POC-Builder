@@ -1,8 +1,43 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, buildUrl, type OutletListResponse, type OutletProductListResponse } from "@shared/routes";
-import { Outlet, ProductFilters } from "@shared/schema";
+import { api, buildUrl } from "@shared/routes";
+import { ProductFilters, OutletProduct } from "@shared/schema";
+import { inventoryStorage } from "@/lib/localStorage";
+import { queryClient } from "@/lib/queryClient";
 
-// --- Outlets ---
+function applyInventoryOverrides(products: OutletProduct[], outletId?: string): OutletProduct[] {
+  const overrides = inventoryStorage.get();
+  
+  return products.map(product => {
+    const productOverrides = outletId 
+      ? overrides[outletId]?.[product.id] 
+      : Object.values(overrides).reduce((acc, outlet) => {
+          if (outlet[product.id]) {
+            return { ...acc, ...outlet[product.id] };
+          }
+          return acc;
+        }, {} as Record<string, { quantity: number; updatedAt: string }>);
+
+    if (!productOverrides || Object.keys(productOverrides).length === 0) {
+      return product;
+    }
+
+    const updatedSizes = product.availableSizes.map((sizeStock) => {
+      const override = productOverrides[sizeStock.size];
+      if (override) {
+        return {
+          ...sizeStock,
+          quantity: override.quantity,
+        };
+      }
+      return sizeStock;
+    });
+
+    return {
+      ...product,
+      availableSizes: updatedSizes,
+    };
+  });
+}
 
 export function useOutlets() {
   return useQuery({
@@ -31,13 +66,10 @@ export function useOutlet(id: string) {
   });
 }
 
-// --- Products ---
-
 export function useOutletProducts(outletId: string, filters: ProductFilters) {
   return useQuery({
     queryKey: [api.outlets.products.path, outletId, filters],
     queryFn: async () => {
-      // Build query string from filters
       const params = new URLSearchParams();
       if (filters.size) params.append("size", filters.size);
       if (filters.brand) params.append("brand", filters.brand);
@@ -50,7 +82,8 @@ export function useOutletProducts(outletId: string, filters: ProductFilters) {
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch products");
       const data = await res.json();
-      return api.outlets.products.responses[200].parse(data);
+      const products = api.outlets.products.responses[200].parse(data) as OutletProduct[];
+      return applyInventoryOverrides(products, outletId);
     },
     enabled: !!outletId,
   });
@@ -94,7 +127,13 @@ export function useAllProducts(filters: ProductFilters) {
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch products");
       const data = await res.json();
-      return api.products.list.responses[200].parse(data);
+      const products = api.products.list.responses[200].parse(data) as OutletProduct[];
+      return applyInventoryOverrides(products);
     },
   });
+}
+
+export function invalidateProductQueries() {
+  queryClient.invalidateQueries({ queryKey: [api.outlets.products.path] });
+  queryClient.invalidateQueries({ queryKey: [api.products.list.path] });
 }

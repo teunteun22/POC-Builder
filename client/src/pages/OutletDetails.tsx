@@ -1,6 +1,5 @@
 import { useParams, Link } from "wouter";
 import { useOutlet, useOutletProducts, useBrands, useCategories } from "@/hooks/use-shop";
-import { Header } from "@/components/Header";
 import { SizeHunterBar } from "@/components/SizeHunterBar";
 import { ProductCard } from "@/components/ProductCard";
 import { useState } from "react";
@@ -50,12 +49,10 @@ export default function OutletDetails() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Header />
-
       {/* Outlet Header */}
       <div className="bg-secondary border-b border-border/50">
         <div className="container mx-auto px-4 py-8">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-primary mb-4 transition-colors" data-testid="link-back">
+          <Link href="/outlets" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-primary mb-4 transition-colors" data-testid="link-back">
             <ArrowLeft className="w-4 h-4" />
             매장 목록으로
           </Link>

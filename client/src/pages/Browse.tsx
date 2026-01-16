@@ -1,4 +1,3 @@
-import { Header } from "@/components/Header";
 import { SizeHunterBar } from "@/components/SizeHunterBar";
 import { ProductCard } from "@/components/ProductCard";
 import { useAllProducts, useBrands, useCategories } from "@/hooks/use-shop";
@@ -64,8 +63,6 @@ export default function Browse() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Header />
-
       <div className="bg-secondary border-b border-border/50">
         <div className="container mx-auto px-4 py-8">
           <h1 className="font-display text-4xl font-bold text-primary mb-2" data-testid="text-browse-title">
