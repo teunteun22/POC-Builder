@@ -19,8 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useQuery } from "@tanstack/react-query";
 import { postsStorage, chatStorage, CommunityPost, ChatMessage } from "@/lib/localStorage";
+import { useOutlets, useBrands } from "@/hooks/use-shop";
 import { 
   Plus, 
   MessageCircle, 
@@ -33,8 +33,6 @@ import {
   AlertTriangle
 } from "lucide-react";
 import { motion } from "framer-motion";
-import type { Outlet } from "@shared/schema";
-
 type PostTag = '재고제보' | '득템인증' | '세일정보';
 
 const TAG_COLORS: Record<PostTag, string> = {
@@ -61,13 +59,8 @@ export default function Community() {
     stockQty: 0,
   });
 
-  const { data: outlets } = useQuery<Outlet[]>({
-    queryKey: ["/api/outlets"],
-  });
-
-  const { data: brands } = useQuery<string[]>({
-    queryKey: ["/api/brands"],
-  });
+  const { data: outlets } = useOutlets();
+  const { data: brands } = useBrands();
 
   useEffect(() => {
     setPosts(postsStorage.get());

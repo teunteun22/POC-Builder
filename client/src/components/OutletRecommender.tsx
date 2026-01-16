@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { useBrands } from "@/hooks/use-shop";
+import { getRecommendations, BRANDS } from "@/data/staticData";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -56,32 +57,20 @@ export function OutletRecommender() {
   const [weightMode, setWeightMode] = useState<WeightMode>('balanced');
   const [showCriteria, setShowCriteria] = useState(false);
 
-  const { data: brands } = useQuery<string[]>({
-    queryKey: ["/api/brands"],
-  });
-
-  const queryParams = new URLSearchParams();
-  if (selectedSize) queryParams.set('size', selectedSize);
-  if (selectedBrands.length > 0) queryParams.set('brands', selectedBrands.join(','));
-  queryParams.set('weightMode', weightMode);
-
-  const { data: recommendations, isLoading, refetch, isFetched } = useQuery<OutletRecommendation[]>({
-    queryKey: ["/api/recommendations", selectedSize, selectedBrands.join(','), weightMode],
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      if (selectedSize) params.set('size', selectedSize);
-      if (selectedBrands.length > 0) params.set('brands', selectedBrands.join(','));
-      params.set('weightMode', weightMode);
-      const res = await fetch(`/api/recommendations?${params.toString()}`);
-      if (!res.ok) throw new Error('Failed to fetch recommendations');
-      return res.json();
-    },
-    enabled: false,
-  });
+  const { data: brands } = useBrands();
+  const [recommendations, setRecommendations] = useState<OutletRecommendation[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFetched, setIsFetched] = useState(false);
 
   const handleSearch = () => {
-    if (selectedSize || selectedBrands.length > 0) {
-      refetch();
+    if (selectedSize && selectedBrands.length > 0) {
+      setIsLoading(true);
+      setTimeout(() => {
+        const results = getRecommendations(selectedBrands, selectedSize, weightMode);
+        setRecommendations(results);
+        setIsLoading(false);
+        setIsFetched(true);
+      }, 300);
     }
   };
 

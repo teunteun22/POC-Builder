@@ -1,8 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, buildUrl } from "@shared/routes";
 import { ProductFilters, OutletProduct } from "@shared/schema";
 import { inventoryStorage } from "@/lib/localStorage";
 import { queryClient } from "@/lib/queryClient";
+import {
+  getOutlets,
+  getOutlet,
+  getOutletProducts as getStaticOutletProducts,
+  getAllProducts as getStaticAllProducts,
+  BRANDS,
+  CATEGORIES,
+  ExtendedOutlet,
+} from "@/data/staticData";
 
 function applyInventoryOverrides(products: OutletProduct[], outletId?: string): OutletProduct[] {
   const overrides = inventoryStorage.get();
@@ -41,26 +49,18 @@ function applyInventoryOverrides(products: OutletProduct[], outletId?: string): 
 
 export function useOutlets() {
   return useQuery({
-    queryKey: [api.outlets.list.path],
+    queryKey: ['outlets'],
     queryFn: async () => {
-      const res = await fetch(api.outlets.list.path);
-      if (!res.ok) throw new Error("Failed to fetch outlets");
-      const data = await res.json();
-      return api.outlets.list.responses[200].parse(data);
+      return getOutlets();
     },
   });
 }
 
 export function useOutlet(id: string) {
   return useQuery({
-    queryKey: [api.outlets.get.path, id],
+    queryKey: ['outlet', id],
     queryFn: async () => {
-      const url = buildUrl(api.outlets.get.path, { id });
-      const res = await fetch(url);
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error("Failed to fetch outlet");
-      const data = await res.json();
-      return api.outlets.get.responses[200].parse(data);
+      return getOutlet(id) || null;
     },
     enabled: !!id,
   });
@@ -68,21 +68,9 @@ export function useOutlet(id: string) {
 
 export function useOutletProducts(outletId: string, filters: ProductFilters) {
   return useQuery({
-    queryKey: [api.outlets.products.path, outletId, filters],
+    queryKey: ['outletProducts', outletId, filters],
     queryFn: async () => {
-      const params = new URLSearchParams();
-      if (filters.size) params.append("size", filters.size);
-      if (filters.brand) params.append("brand", filters.brand);
-      if (filters.category) params.append("category", filters.category);
-      if (filters.minDiscount) params.append("minDiscount", filters.minDiscount.toString());
-
-      const basePath = buildUrl(api.outlets.products.path, { id: outletId });
-      const url = `${basePath}?${params.toString()}`;
-
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Failed to fetch products");
-      const data = await res.json();
-      const products = api.outlets.products.responses[200].parse(data) as OutletProduct[];
+      const products = getStaticOutletProducts(outletId, filters);
       return applyInventoryOverrides(products, outletId);
     },
     enabled: !!outletId,
@@ -91,49 +79,33 @@ export function useOutletProducts(outletId: string, filters: ProductFilters) {
 
 export function useBrands() {
   return useQuery({
-    queryKey: [api.products.brands.path],
+    queryKey: ['brands'],
     queryFn: async () => {
-      const res = await fetch(api.products.brands.path);
-      if (!res.ok) throw new Error("Failed to fetch brands");
-      const data = await res.json();
-      return api.products.brands.responses[200].parse(data);
+      return BRANDS;
     },
   });
 }
 
 export function useCategories() {
   return useQuery({
-    queryKey: [api.products.categories.path],
+    queryKey: ['categories'],
     queryFn: async () => {
-      const res = await fetch(api.products.categories.path);
-      if (!res.ok) throw new Error("Failed to fetch categories");
-      const data = await res.json();
-      return api.products.categories.responses[200].parse(data);
+      return CATEGORIES;
     },
   });
 }
 
 export function useAllProducts(filters: ProductFilters) {
   return useQuery({
-    queryKey: [api.products.list.path, filters],
+    queryKey: ['allProducts', filters],
     queryFn: async () => {
-      const params = new URLSearchParams();
-      if (filters.size) params.append("size", filters.size);
-      if (filters.brand) params.append("brand", filters.brand);
-      if (filters.category) params.append("category", filters.category);
-      if (filters.minDiscount) params.append("minDiscount", filters.minDiscount.toString());
-
-      const url = `${api.products.list.path}?${params.toString()}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Failed to fetch products");
-      const data = await res.json();
-      const products = api.products.list.responses[200].parse(data) as OutletProduct[];
+      const products = getStaticAllProducts(filters);
       return applyInventoryOverrides(products);
     },
   });
 }
 
 export function invalidateProductQueries() {
-  queryClient.invalidateQueries({ queryKey: [api.outlets.products.path] });
-  queryClient.invalidateQueries({ queryKey: [api.products.list.path] });
+  queryClient.invalidateQueries({ queryKey: ['outletProducts'] });
+  queryClient.invalidateQueries({ queryKey: ['allProducts'] });
 }

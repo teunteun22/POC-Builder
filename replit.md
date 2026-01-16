@@ -2,7 +2,7 @@
 
 ## Overview
 
-SizeHunter is a proof-of-concept web application that allows users to browse outlet store inventory in real-time. Users can select an outlet location, filter products by their preferred size using the "Size Hunter" feature, and view detailed product information including pricing, discounts, and stock availability. The application is read-only and operates on static JSON data without authentication or a live database.
+SizeHunter is a proof-of-concept web application that allows users to browse outlet store inventory in real-time. Users can select an outlet location, filter products by their preferred size using the "Size Hunter" feature, and view detailed product information including pricing, discounts, and stock availability. The application is a static site that can be deployed to Netlify, operating on embedded JSON data with LocalStorage for user preferences.
 
 ## User Preferences
 
@@ -13,32 +13,33 @@ Preferred communication style: Simple, everyday language.
 ### Frontend Architecture
 - **Framework**: React 18 with TypeScript
 - **Routing**: Wouter for lightweight client-side routing
-- **State Management**: TanStack React Query for server state and caching
+- **State Management**: TanStack React Query for local data caching
 - **Styling**: Tailwind CSS with shadcn/ui component library (New York style)
 - **Animations**: Framer Motion for page transitions and hover effects
 - **Build Tool**: Vite with React plugin
+- **Navigation**: shadcn Sidebar component with 6 menu items
 
-### Backend Architecture
-- **Framework**: Express.js with TypeScript
-- **API Pattern**: RESTful JSON API with typed routes defined in `shared/routes.ts`
-- **Data Storage**: In-memory storage using static JSON data from `attached_assets/`
-- **Schema Validation**: Zod for runtime type validation on API responses
+### Static Data Architecture (Netlify-ready)
+- **Data Source**: JSON files embedded directly in frontend bundle
+- **Data Module**: `client/src/data/staticData.ts` - processes and exports all data
+- **Local Storage**: User preferences, favorites, inventory overrides, posts stored in browser
+- **No Backend Required**: All data is bundled with the frontend
 
 ### Data Flow
-1. Static JSON files in `attached_assets/` contain outlet, product, and inventory data
-2. `server/mockData.ts` parses and transforms this data into typed objects
-3. `server/storage.ts` provides a storage interface for querying data with filters
-4. API routes in `server/routes.ts` expose endpoints consumed by the React frontend
-5. React Query hooks in `client/src/hooks/use-shop.ts` fetch and cache data
+1. JSON data in `client/src/data/outlet_inventory_*.json` contains all outlet and product data
+2. `client/src/data/staticData.ts` parses and exports typed data objects
+3. React Query hooks in `client/src/hooks/use-shop.ts` return static data with LocalStorage overrides
+4. LocalStorage utilities in `client/src/lib/localStorage.ts` handle user preferences
 
 ### Key Design Patterns
-- **Shared Types**: TypeScript schemas in `shared/schema.ts` ensure type safety across client and server
+- **Shared Types**: TypeScript schemas in `shared/schema.ts` ensure type safety
 - **Path Aliases**: `@/` maps to client source, `@shared/` maps to shared code
 - **Mobile-First**: Responsive design focused on on-the-go shopping experience
 - **Korean Localization**: Body text in Korean, branding (logo, hero, header) in English "SizeHunter"
 - **Typography**: Pretendard Variable font for Korean text, Playfair Display for English headings
 - **Text-Centric UI**: Product and outlet cards use text-based layouts without images
 - **Size Hunter UX**: Emphasis on "내 사이즈" filtering with urgency indicators for low stock items
+- **Sidebar Navigation**: shadcn Sidebar with favorites badge count
 - **Outlet Recommender**: Smart recommendation feature with:
   - Multi-brand selection (checkboxes)
   - Weight mode toggle (균형/할인율 우선/재고 우선)
@@ -49,34 +50,72 @@ Preferred communication style: Simple, everyday language.
 ### Project Structure
 ```
 ├── client/src/          # React frontend
-│   ├── components/      # Reusable UI components
+│   ├── components/      # Reusable UI components (AppSidebar, OutletRecommender, etc.)
 │   ├── pages/           # Route page components
-│   ├── hooks/           # Custom React hooks
-│   └── lib/             # Utilities and query client
-├── server/              # Express backend
-│   ├── routes.ts        # API route handlers
-│   ├── storage.ts       # Data access layer
-│   └── mockData.ts      # JSON data transformation
+│   │   ├── Home.tsx           # Landing page with hero and recommender
+│   │   ├── Outlets.tsx        # Outlet list page
+│   │   ├── OutletDetails.tsx  # Single outlet with products
+│   │   ├── Browse.tsx         # Browse all products
+│   │   ├── InventoryUpdate.tsx # CSV inventory update
+│   │   ├── Community.tsx      # Posts and chat
+│   │   └── ShoppingAlerts.tsx # Event alerts with favorites
+│   ├── hooks/           # Custom React hooks (use-shop.ts)
+│   ├── lib/             # Utilities (localStorage.ts, favoritesContext.tsx)
+│   └── data/            # Static data files and processors
+│       ├── staticData.ts      # Data processing module
+│       ├── events.ts          # Shopping events data
+│       └── outlet_inventory_*.json # Raw inventory data
 ├── shared/              # Shared types and schemas
-└── attached_assets/     # Static JSON data files
+├── netlify.toml         # Netlify deployment configuration
+└── attached_assets/     # Original JSON data files
 ```
 
-## External Dependencies
+## Netlify Deployment
 
-### Database
-- **Drizzle ORM**: Configured for PostgreSQL but not actively used in this POC
-- **PostgreSQL**: Database connection configured via `DATABASE_URL` environment variable
-- **Note**: Current implementation uses in-memory storage; database is prepared for future use
+### Configuration
+- **netlify.toml**: Build command and redirect rules configured
+- **Build Command**: `npm install && npx vite build`
+- **Publish Directory**: `dist/public`
+- **SPA Routing**: Redirect rule for client-side routing
+
+### Deployment Steps
+1. Push code to GitHub repository
+2. Connect repository to Netlify
+3. Netlify auto-detects settings from netlify.toml
+4. Deploy triggers on every push
+
+## LocalStorage Features
+
+### Inventory Overrides
+- Key: `sizehunter_inventory_overrides`
+- Structure: `{ outletId: { productId: { size: { quantity, updatedAt } } } }`
+- Purpose: Allow users to update stock quantities via CSV upload
+
+### Favorites
+- Key: `sizehunter_favorites`
+- Structure: `string[]` (event IDs)
+- Context: `FavoritesContext` provides real-time updates across components
+
+### Community Posts
+- Key: `sizehunter_posts`
+- Structure: Array of post objects with comments
+
+### Chat Messages
+- Key: `sizehunter_chat`
+- Structure: Array of chat messages (demo feature)
+
+## External Dependencies
 
 ### UI Component Library
 - **shadcn/ui**: Radix UI primitives with Tailwind styling
 - **Radix UI**: Accessible component primitives for dialogs, dropdowns, etc.
 
-### API & Data
-- **Zod**: Schema validation for API contracts
-- **TanStack React Query**: Data fetching and caching
+### Data Processing
+- **PapaParse**: CSV parsing for inventory updates
+- **react-dropzone**: File upload component
+- **Zod**: Schema validation for data types
+- **TanStack React Query**: Data caching layer
 
 ### Build & Development
 - **Vite**: Frontend build tool with HMR
-- **esbuild**: Server bundling for production
-- **tsx**: TypeScript execution for development
+- **TypeScript**: Type-safe development
