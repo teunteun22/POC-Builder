@@ -1,6 +1,7 @@
 import { OutletProduct } from "@shared/schema";
 import { motion } from "framer-motion";
-import { Tag, AlertCircle } from "lucide-react";
+import { Flame, Clock, Package } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface ProductCardProps {
   product: OutletProduct;
@@ -12,121 +13,118 @@ function formatKRW(price: number): string {
 }
 
 export function ProductCard({ product, filterSize }: ProductCardProps) {
-  // If a filter size is active, only show availability for that size
-  // Otherwise show total availability or highlight scarcity across all sizes
-  
   const relevantSizes = filterSize 
     ? product.availableSizes.filter(s => s.size === filterSize)
     : product.availableSizes;
 
   const totalQuantity = relevantSizes.reduce((acc, curr) => acc + curr.quantity, 0);
-  const isScarce = totalQuantity > 0 && totalQuantity < 4;
+  const availableSizesWithStock = relevantSizes.filter(s => s.quantity > 0);
   
-  // Calculate display price (lowest available)
-  const displayPrice = Math.min(...relevantSizes.map(s => s.salePrice));
-  const maxDiscount = Math.max(...relevantSizes.map(s => s.discountRate));
+  const displayPrice = relevantSizes.length > 0 
+    ? Math.min(...relevantSizes.map(s => s.salePrice))
+    : product.minPrice;
+  const maxDiscount = relevantSizes.length > 0
+    ? Math.max(...relevantSizes.map(s => s.discountRate))
+    : product.maxDiscount;
 
-  // Find scarce sizes for specific warnings
   const scarceSizes = relevantSizes.filter(s => s.quantity > 0 && s.quantity <= 2);
+  const isUrgent = filterSize 
+    ? totalQuantity > 0 && totalQuantity <= 2
+    : scarceSizes.length > 0;
+
+  const getStockStatusForSize = (quantity: number) => {
+    if (quantity === 0) return { label: "품절", style: "bg-muted text-muted-foreground line-through" };
+    if (quantity <= 2) return { label: `${quantity}개`, style: "bg-accent/10 text-accent border-accent font-bold" };
+    return { label: "재고 있음", style: "bg-secondary text-secondary-foreground border-border" };
+  };
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="group relative bg-white rounded-xl overflow-hidden border border-border/50 hover:border-primary/20 hover:shadow-xl hover:shadow-black/5 transition-all duration-300"
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="group relative bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-200 p-4"
       data-testid={`card-product-${product.id}`}
     >
-      {/* Discount Badge */}
-      <div className="absolute top-3 left-3 z-10">
-        <div className="bg-accent text-white text-xs font-bold px-2 py-1 rounded-md shadow-sm flex items-center gap-1">
-          <Tag className="w-3 h-3" />
-          {maxDiscount}% 할인
-        </div>
-      </div>
-
-      {/* Image Area */}
-      <div className="aspect-[4/5] bg-secondary overflow-hidden relative">
-        {product.images?.[0] ? (
-          <img 
-            src={product.images[0]} 
-            alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground/20 font-display text-4xl">
-            {product.brand[0]}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1 flex-wrap">
+              <span className="font-bold text-foreground">{product.brand}</span>
+              <span className="text-border">|</span>
+              <span>{product.category}</span>
+              <span className="text-border">|</span>
+              <span>{product.season}</span>
+            </div>
+            <h3 className="font-medium text-foreground leading-snug line-clamp-2 text-sm" data-testid="text-product-name">
+              {product.name}
+            </h3>
           </div>
-        )}
-        
-        {/* Overlay for quick sizes on desktop */}
-        <div className="absolute inset-x-0 bottom-0 p-3 bg-white/90 backdrop-blur-sm translate-y-full group-hover:translate-y-0 transition-transform duration-300 hidden md:block">
-          <div className="flex flex-wrap gap-1 justify-center">
-            {product.availableSizes.map(size => (
-              <span 
-                key={size.size} 
-                className={`text-[10px] px-1.5 py-0.5 rounded border ${
-                  size.quantity === 0 
-                    ? 'border-muted text-muted-foreground line-through'
-                    : size.quantity <= 2 
-                      ? 'border-accent text-accent font-bold' 
-                      : 'border-border text-foreground'
-                }`}
+          
+          <Badge 
+            variant="default" 
+            className="shrink-0 bg-accent hover:bg-accent text-white font-bold text-xs px-2 py-1"
+            data-testid="badge-discount"
+          >
+            -{maxDiscount}%
+          </Badge>
+        </div>
+
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <span className="text-muted-foreground text-sm line-through decoration-muted-foreground/50">
+            {formatKRW(product.originalPrice)}
+          </span>
+          <span className="text-lg font-bold text-foreground" data-testid="text-sale-price">
+            {formatKRW(displayPrice)}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {product.availableSizes.map((size) => {
+            const status = getStockStatusForSize(size.quantity);
+            const isSelected = filterSize === size.size;
+            const hasStock = size.quantity > 0;
+            
+            return (
+              <span
+                key={size.size}
+                className={`
+                  text-xs px-2 py-1 rounded-md border transition-all
+                  ${isSelected 
+                    ? 'bg-primary text-primary-foreground border-primary ring-2 ring-primary/20' 
+                    : status.style
+                  }
+                  ${!hasStock ? 'opacity-50' : ''}
+                `}
+                data-testid={`chip-size-${size.size}`}
+                title={hasStock ? `${size.quantity}개 재고` : '품절'}
               >
                 {size.size}
+                {hasStock && size.quantity <= 2 && !isSelected && (
+                  <span className="ml-0.5 text-[10px]">({size.quantity})</span>
+                )}
               </span>
-            ))}
+            );
+          })}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1 text-muted-foreground">
+            <Package className="w-3.5 h-3.5" />
+            <span>총 {totalQuantity}개 재고</span>
           </div>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="p-4">
-        <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{product.brand}</div>
-        <h3 className="font-medium text-foreground leading-tight mb-2 line-clamp-2 h-10">{product.name}</h3>
-        
-        <div className="flex items-baseline gap-2 mb-3">
-          <span className="text-lg font-bold text-accent">{formatKRW(displayPrice)}</span>
-          <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/50">{formatKRW(product.originalPrice)}</span>
-        </div>
-
-        {/* Available Sizes (Always visible on mobile/card) */}
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {product.availableSizes.slice(0, 5).map((size) => (
-            <span
-              key={size.size}
-              className={`
-                text-xs font-medium px-2 py-1 rounded-md transition-colors
-                ${filterSize === size.size 
-                  ? 'bg-accent text-white ring-1 ring-accent' 
-                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+          
+          {isUrgent && totalQuantity > 0 && (
+            <div className="flex items-center gap-1 text-accent font-bold animate-pulse" data-testid="text-urgency">
+              <Flame className="w-3.5 h-3.5" />
+              <span>
+                {filterSize 
+                  ? `내 사이즈 ${totalQuantity}개 남음`
+                  : `재고 임박`
                 }
-                ${size.quantity === 0 ? 'line-through opacity-50' : ''}
-                ${size.quantity > 0 && size.quantity <= 2 && filterSize !== size.size ? 'text-accent font-bold' : ''}
-              `}
-              data-testid={`badge-size-${size.size}`}
-            >
-              {size.size}
-            </span>
-          ))}
-          {product.availableSizes.length > 5 && (
-            <span className="text-xs font-medium px-2 py-1 rounded-md bg-secondary text-secondary-foreground">
-              +{product.availableSizes.length - 5}
-            </span>
+              </span>
+            </div>
           )}
         </div>
-
-        {/* Scarcity Indicator */}
-        {isScarce && scarceSizes.length > 0 && (
-          <div className="flex items-center gap-1.5 text-accent text-xs font-bold" data-testid="text-scarcity">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>
-              {filterSize 
-                ? `${filterSize} 사이즈 ${totalQuantity}개 남음!`
-                : `${scarceSizes[0].size} 사이즈 ${scarceSizes[0].quantity}개 남음!`
-              }
-            </span>
-          </div>
-        )}
       </div>
     </motion.div>
   );

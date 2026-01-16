@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { X, Target } from "lucide-react";
+import { X, Target, Crosshair } from "lucide-react";
 
 interface SizeHunterBarProps {
   selectedSize: string | undefined;
@@ -8,17 +8,19 @@ interface SizeHunterBarProps {
   availableSizes?: string[];
 }
 
-// Common sizes from real outlet data: clothing (XS-XL), footwear (230-280), accessories (ONE)
 const COMMON_SIZES = ["XS", "S", "M", "L", "XL", "230", "240", "250", "260", "270", "280", "ONE"];
 
 export function SizeHunterBar({ selectedSize, onSelectSize, availableSizes = COMMON_SIZES }: SizeHunterBarProps) {
   return (
-    <div className="sticky top-[60px] md:top-20 z-40 py-4 bg-background/80 backdrop-blur-xl border-b border-border/40 mb-8">
+    <div className="sticky top-[60px] md:top-20 z-40 py-4 bg-accent/5 backdrop-blur-xl border-b border-accent/20 mb-8">
       <div className="container mx-auto px-4">
         <div className="flex items-center gap-4">
-          <div className="hidden md:flex items-center gap-2 pr-4 border-r border-border">
-            <Target className="w-5 h-5 text-accent" />
-            <h3 className="font-display font-bold text-lg leading-none">Size<br/><span className="text-accent">Hunter</span></h3>
+          <div className="flex items-center gap-2 pr-4 border-r border-accent/30">
+            <Crosshair className="w-5 h-5 text-accent" />
+            <div className="hidden md:block">
+              <h3 className="font-bold text-sm text-accent leading-tight">내 사이즈</h3>
+              <p className="text-[10px] text-muted-foreground">사이즈 사냥꾼</p>
+            </div>
           </div>
 
           <div className="flex-1 overflow-x-auto hide-scrollbar flex items-center gap-2 pb-1 md:pb-0">

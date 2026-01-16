@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 import { SizeHunterBar } from "@/components/SizeHunterBar";
 import { ProductCard } from "@/components/ProductCard";
 import { useState } from "react";
-import { Loader2, ArrowLeft, SlidersHorizontal, AlertTriangle, X, ChevronDown } from "lucide-react";
+import { Loader2, ArrowLeft, SlidersHorizontal, AlertTriangle, X, ChevronDown, Crosshair } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   Select,
@@ -186,42 +186,51 @@ export default function OutletDetails() {
         )}
 
         {loadingProducts ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div key={i} className="aspect-[4/5] bg-secondary animate-pulse rounded-xl" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="h-40 bg-secondary animate-pulse rounded-xl" />
             ))}
           </div>
         ) : error ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-border rounded-xl">
-            <AlertTriangle className="w-12 h-12 text-destructive mb-4" />
+          <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-destructive/30 rounded-xl bg-destructive/5">
+            <AlertTriangle className="w-12 h-12 text-destructive/50 mb-4" />
             <h3 className="text-lg font-bold mb-2">상품을 불러올 수 없습니다</h3>
             <p className="text-muted-foreground mb-6">재고 정보를 가져오는 중 오류가 발생했습니다.</p>
-            <button onClick={() => window.location.reload()} className="bg-primary text-primary-foreground px-6 py-2 rounded-lg font-bold" data-testid="button-retry">
+            <Button onClick={() => window.location.reload()} data-testid="button-retry">
               다시 시도
-            </button>
+            </Button>
           </div>
         ) : products?.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-border rounded-xl">
-            <h3 className="text-xl font-bold mb-2">상품을 찾을 수 없습니다</h3>
-            <p className="text-muted-foreground mb-6">
-              다른 사이즈를 선택하거나 필터를 초기화해 보세요.
+          <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-accent/30 rounded-xl bg-accent/5">
+            <Crosshair className="w-12 h-12 text-accent/50 mb-4" />
+            <h3 className="text-xl font-bold mb-2 text-foreground">
+              {selectedSize 
+                ? `${selectedSize} 사이즈 재고가 없습니다`
+                : "조건에 맞는 상품이 없습니다"
+              }
+            </h3>
+            <p className="text-muted-foreground mb-6 max-w-md">
+              {selectedSize 
+                ? "이 매장에는 선택한 사이즈 재고가 없습니다. 다른 아울렛을 확인해보세요."
+                : "필터 조건을 변경하거나 사이즈를 선택해보세요."
+              }
             </p>
-            <button 
-              onClick={() => setSelectedSize(undefined)}
-              className="text-accent font-bold hover:underline"
+            <Button 
+              onClick={clearFilters}
+              variant="default"
               data-testid="button-clear-filter"
             >
-              사이즈 필터 해제
-            </button>
+              필터 초기화
+            </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {products?.map((product, idx) => (
               <motion.div
                 key={product.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: idx * 0.03 }}
               >
                 <ProductCard product={product} filterSize={selectedSize} />
               </motion.div>

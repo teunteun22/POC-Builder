@@ -1,5 +1,5 @@
 import { Outlet } from "@shared/schema";
-import { MapPin, ArrowRight } from "lucide-react";
+import { MapPin, ArrowRight, Store } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 
@@ -13,37 +13,27 @@ export function OutletCard({ outlet }: OutletCardProps) {
       <motion.div
         whileHover={{ y: -4 }}
         transition={{ duration: 0.2 }}
-        className="relative overflow-hidden rounded-2xl bg-white shadow-sm border border-border/50 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 h-full flex flex-col"
+        className="relative overflow-hidden rounded-xl bg-card border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-200 h-full flex flex-col"
       >
-        <div className="aspect-[16/9] w-full overflow-hidden bg-muted relative">
-          {outlet.image ? (
-            <img
-              src={outlet.image}
-              alt={outlet.name}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-secondary">
-              <span className="text-4xl font-display text-muted-foreground opacity-20">{outlet.name[0]}</span>
+        <div className="p-6 flex flex-col flex-grow">
+          <div className="flex items-start gap-4 mb-4">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+              <Store className="w-6 h-6 text-primary" />
             </div>
-          )}
-          
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
-          
-          <div className="absolute bottom-4 left-4 right-4 text-white">
-            <h3 className="text-2xl font-bold font-display tracking-wide">{outlet.name}</h3>
-          </div>
-        </div>
-
-        <div className="p-5 flex flex-col flex-grow justify-between">
-          <div className="flex items-start gap-2 text-muted-foreground mb-4">
-            <MapPin className="w-4 h-4 mt-1 shrink-0 text-accent" />
-            <span className="text-sm font-medium leading-relaxed">{outlet.location}</span>
+            <div className="flex-1 min-w-0">
+              <h3 className="text-xl font-bold text-foreground leading-tight mb-1" data-testid="text-outlet-name">
+                {outlet.name}
+              </h3>
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
+                <span className="text-sm">{outlet.location}</span>
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/40">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary/60">재고 확인하기</span>
-            <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+            <span className="text-xs font-bold text-primary/70">재고 확인하기</span>
+            <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-200">
               <ArrowRight className="w-4 h-4" />
             </div>
           </div>

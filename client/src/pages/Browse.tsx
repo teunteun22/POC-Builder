@@ -4,7 +4,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { useAllProducts, useBrands, useCategories } from "@/hooks/use-shop";
 import { useState, useMemo, useEffect } from "react";
 import { useSearch } from "wouter";
-import { Loader2, SlidersHorizontal, X, ChevronDown } from "lucide-react";
+import { Loader2, SlidersHorizontal, X, ChevronDown, Crosshair } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   Select,
@@ -203,27 +203,36 @@ export default function Browse() {
             </button>
           </div>
         ) : products?.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-border rounded-xl">
-            <h3 className="text-xl font-bold mb-2">상품을 찾을 수 없습니다</h3>
-            <p className="text-muted-foreground mb-6">
-              다른 필터 옵션을 선택해 보세요.
+          <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-accent/30 rounded-xl bg-accent/5">
+            <Crosshair className="w-12 h-12 text-accent/50 mb-4" />
+            <h3 className="text-xl font-bold mb-2 text-foreground">
+              {selectedSize 
+                ? `${selectedSize} 사이즈 재고가 없습니다`
+                : "조건에 맞는 상품이 없습니다"
+              }
+            </h3>
+            <p className="text-muted-foreground mb-6 max-w-md">
+              {selectedSize 
+                ? "다른 아울렛이나 사이즈를 선택해보세요. 원하는 사이즈 재고가 있는 매장을 찾을 수 있습니다."
+                : "필터 조건을 변경하거나 다른 카테고리를 확인해보세요."
+              }
             </p>
-            <button 
+            <Button 
               onClick={clearFilters}
-              className="text-accent font-bold hover:underline"
+              variant="default"
               data-testid="button-clear-filter"
             >
               필터 초기화
-            </button>
+            </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {products?.map((product, idx) => (
               <motion.div
                 key={product.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, delay: idx * 0.02 }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: idx * 0.02 }}
               >
                 <ProductCard product={product} filterSize={selectedSize} />
               </motion.div>
