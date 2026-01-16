@@ -35,9 +35,11 @@ Preferred communication style: Simple, everyday language.
 - **Shared Types**: TypeScript schemas in `shared/schema.ts` ensure type safety across client and server
 - **Path Aliases**: `@/` maps to client source, `@shared/` maps to shared code
 - **Mobile-First**: Responsive design focused on on-the-go shopping experience
-- **Korean Localization**: All UI text in Korean with "사이즈헌터" branding
+- **Korean Localization**: Body text in Korean, branding (logo, hero, header) in English "SizeHunter"
+- **Typography**: Pretendard Variable font for Korean text, Playfair Display for English headings
 - **Text-Centric UI**: Product and outlet cards use text-based layouts without images
 - **Size Hunter UX**: Emphasis on "내 사이즈" filtering with urgency indicators for low stock items
+- **Outlet Recommender**: Smart recommendation feature on home page suggests outlets based on size/brand with "가성비 지수" (value score)
 
 ### Project Structure
 ```
