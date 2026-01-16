@@ -67,3 +67,34 @@ export function useBrands() {
     },
   });
 }
+
+export function useCategories() {
+  return useQuery({
+    queryKey: [api.products.categories.path],
+    queryFn: async () => {
+      const res = await fetch(api.products.categories.path);
+      if (!res.ok) throw new Error("Failed to fetch categories");
+      const data = await res.json();
+      return api.products.categories.responses[200].parse(data);
+    },
+  });
+}
+
+export function useAllProducts(filters: ProductFilters) {
+  return useQuery({
+    queryKey: [api.products.list.path, filters],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (filters.size) params.append("size", filters.size);
+      if (filters.brand) params.append("brand", filters.brand);
+      if (filters.category) params.append("category", filters.category);
+      if (filters.minDiscount) params.append("minDiscount", filters.minDiscount.toString());
+
+      const url = `${api.products.list.path}?${params.toString()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch products");
+      const data = await res.json();
+      return api.products.list.responses[200].parse(data);
+    },
+  });
+}

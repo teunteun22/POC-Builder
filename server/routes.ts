@@ -42,10 +42,33 @@ export async function registerRoutes(
     }
   });
 
+  // All Products (Browse)
+  app.get(api.products.list.path, async (req, res) => {
+    try {
+      const filters = {
+        size: req.query.size as string | undefined,
+        brand: req.query.brand as string | undefined,
+        minDiscount: req.query.minDiscount ? Number(req.query.minDiscount) : undefined,
+        category: req.query.category as string | undefined,
+      };
+      const products = await storage.getAllProducts(filters);
+      res.json(products);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Brands
   app.get(api.products.brands.path, async (req, res) => {
     const brands = await storage.getAllBrands();
     res.json(brands);
+  });
+
+  // Categories
+  app.get(api.products.categories.path, async (req, res) => {
+    const categories = await storage.getAllCategories();
+    res.json(categories);
   });
 
   return httpServer;

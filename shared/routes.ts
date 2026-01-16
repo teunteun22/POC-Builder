@@ -34,9 +34,24 @@ export const api = {
     },
   },
   products: {
+    list: {
+      method: "GET" as const,
+      path: "/api/products",
+      input: productFilterSchema,
+      responses: {
+        200: z.array(outletProductSchema),
+      },
+    },
     brands: {
       method: "GET" as const,
-      path: "/api/brands", // Get list of all available brands
+      path: "/api/brands",
+      responses: {
+        200: z.array(z.string()),
+      },
+    },
+    categories: {
+      method: "GET" as const,
+      path: "/api/categories",
       responses: {
         200: z.array(z.string()),
       },
