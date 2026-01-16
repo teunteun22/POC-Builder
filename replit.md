@@ -39,7 +39,12 @@ Preferred communication style: Simple, everyday language.
 - **Typography**: Pretendard Variable font for Korean text, Playfair Display for English headings
 - **Text-Centric UI**: Product and outlet cards use text-based layouts without images
 - **Size Hunter UX**: Emphasis on "내 사이즈" filtering with urgency indicators for low stock items
-- **Outlet Recommender**: Smart recommendation feature on home page suggests outlets based on size/brand with "가성비 지수" (value score)
+- **Outlet Recommender**: Smart recommendation feature with:
+  - Multi-brand selection (checkboxes)
+  - Weight mode toggle (균형/할인율 우선/재고 우선)
+  - GDI (Good Deal Index) calculation: 사이즈매칭×45% + 할인×35% + 재고×20%
+  - Top 3 results with detailed score breakdown
+  - Low stock urgency indicators ("재고 임박 X개")
 
 ### Project Structure
 ```
