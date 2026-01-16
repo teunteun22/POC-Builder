@@ -66,11 +66,23 @@ function getProductImage(brand: string, category: string): string {
   return brandToImage[brand] || categoryToImage[category] || brandToImage["default"];
 }
 
-export const OUTLETS: Outlet[] = inventoryData.map((item) => ({
+// Extended outlet type with premium status
+interface ExtendedOutlet {
+  id: string;
+  name: string;
+  location: string;
+  image?: string;
+  isPremium: boolean;
+  city: string;
+}
+
+export const OUTLETS: ExtendedOutlet[] = inventoryData.map((item) => ({
   id: item.outlet.outlet_id,
   name: item.outlet.outlet_name,
   location: item.outlet.city,
   image: outletImages[item.outlet.outlet_id] || outletImages["SS_YEOJU"],
+  isPremium: item.outlet.outlet_type === "프리미엄",
+  city: item.outlet.city,
 }));
 
 const productMap = new Map<string, Product>();

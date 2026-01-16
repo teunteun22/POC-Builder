@@ -75,8 +75,11 @@ export async function registerRoutes(
   app.get(api.recommendations.list.path, async (req, res) => {
     try {
       const size = req.query.size as string | undefined;
-      const brand = req.query.brand as string | undefined;
-      const recommendations = await storage.getOutletRecommendations(size, brand);
+      // Support multiple brands as comma-separated string
+      const brandsParam = req.query.brands as string | undefined;
+      const brands = brandsParam ? brandsParam.split(',').filter(b => b.trim()) : undefined;
+      const weightMode = (req.query.weightMode as 'discount' | 'stock' | 'balanced') || 'balanced';
+      const recommendations = await storage.getOutletRecommendations(size, brands, weightMode);
       res.json(recommendations);
     } catch (err) {
       console.error(err);
