@@ -1,0 +1,164 @@
+1. Objective (What to build)
+
+Build a POC web app that allows users to:
+
+Select an outlet
+
+Visually browse products available at that outlet
+
+Clearly see:
+
+product image
+
+brand / category / season
+
+original price, discount rate, sale price
+
+available sizes
+
+scarcity message (e.g. “Only 1 left in size M”)
+
+Use a “Size Hunter” filter to show only products that match the user’s size
+
+This app is read-only and based on provided JSON data.
+No authentication, no database, no backend API required.
+
+2. Input & Output (Must be explicit)
+Inputs (User Actions)
+
+Select an outlet from a dropdown
+
+Select preferred size (e.g. M, L, 270)
+
+Optional filters:
+
+brand
+
+category
+
+minimum discount (%)
+
+Outputs (UI Responses)
+
+A product grid that updates immediately
+
+Each product card must visually show:
+
+product image
+
+discount badge (e.g. -50%)
+
+sale price (bold)
+
+available sizes
+
+If stock is low, show a scarcity warning:
+
+Example:
+
+“⚠ Only 1 left in size M”
+
+“🔥 Last stock!”
+
+3. Data Sources (Already provided)
+
+Use the following files (already uploaded):
+
+/data/outlet_inventory.json → main data source
+
+/data/outlets.json
+
+/data/products.json
+
+Product images served from /public/images/
+
+Do not create or modify data.
+Just load and render.
+
+4. UI / UX Requirements (Very Important)
+Layout
+
+Clean, minimal layout
+
+White background
+
+Grid-based product list (cards)
+
+Mobile-friendly but desktop-first
+
+Pages (Keep it simple)
+
+Home
+
+Outlet selector
+
+Size selector (Size Hunter)
+
+Outlet Detail
+
+Filter bar (size, brand, discount)
+
+Product grid
+
+No routing complexity required.
+A single-page app is fine.
+
+5. Visualization Rules
+
+Product images must be clearly visible
+
+Discount rate should be visually prominent
+
+Scarcity should use color or icon (red/orange)
+
+Prices should show:
+
+original price (strikethrough)
+
+discounted price (bold)
+
+Avoid charts.
+Focus on visual clarity of products & stock.
+
+6. Technical Constraints (Keep it simple)
+
+Use React (Vite or Next.js) or vanilla React
+
+No database
+
+No authentication
+
+No server logic beyond static file serving
+
+Use basic CSS (or Tailwind if preferred)
+
+7. Success Criteria (What “done” looks like)
+
+The POC is successful if:
+
+A non-technical person can understand the app in 10 seconds
+
+It is obvious that:
+
+different outlets have different products
+
+some sizes are rare
+
+filtering by size immediately shows “valuable” items
+
+The “Size Hunter” concept is visually and intuitively clear
+
+8. What NOT to do
+
+Do not over-engineer
+
+Do not add login/signup
+
+Do not add complex state management
+
+Do not use charts or dashboards
+
+9. Final Note
+
+This is a POC for evaluation, not a full service.
+Prioritize clarity, speed, and visual storytelling over completeness.
